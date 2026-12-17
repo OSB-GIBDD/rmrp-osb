@@ -59,6 +59,28 @@
         .badge-red { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         .badge-gray { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
+        /* ===== ЦВЕТА ДЛЯ ТИПОВ ДЕЛ ===== */
+        .type-dou { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+        .type-ud { background-color: #166534; color: #ffffff; border: 1px solid #14532d; }
+        .type-mdp { background-color: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+
+        /* ===== ЦВЕТА ДЛЯ СТАТУСОВ ДЕЛ ===== */
+        .status-prokuratura-mat { background-color: #78350f; color: #ffffff; }
+        .status-dosledstvennaya { background-color: #fef3c7; color: #92400e; }
+        .status-podslestvennost { background-color: #1d4ed8; color: #ffffff; }
+        .status-ishchet-sledovatelya { background-color: #f3e8ff; color: #6b21a8; }
+        .status-v-proizvodstve { background-color: #166534; color: #ffffff; }
+        .status-ozhidaet-otvet { background-color: #dcfce7; color: #166534; }
+        .status-odobreno { background-color: #0f766e; color: #ffffff; }
+        .status-na-dorabotke { background-color: #ef4444; color: #ffffff; }
+        .status-utverzhdeno-prok { background-color: #581c87; color: #ffffff; }
+        .status-otpravleno-prok { background-color: #4c1d95; color: #ffffff; }
+        .status-otpravleno-sud { background-color: #bae6fd; color: #0369a1; }
+        .status-prianovleno { background-color: #374151; color: #ffffff; }
+        .status-zakryto { background-color: #fed7aa; color: #9a3412; }
+        .status-otkat { background-color: #ffedd5; color: #9a3412; }
+        .status-zasekrechenno { background-color: #78350f; color: #ffffff; }
+
         /* Выравнивание должностей */
         .badge-position {
             display: inline-flex;
@@ -324,11 +346,37 @@
                 <div class="form-group"><label>Номер дела</label><input type="text" id="caseNumber" placeholder="№70112620"></div>
                 <div class="form-group"><label>Дата возбуждения</label><input type="date" id="caseDate"></div>
                 <div class="form-group"><label>Сроки давности</label><input type="date" id="caseSOL"></div>
-                <div class="form-group"><label>Тип дела</label><select id="caseType"><option value="УД">УД</option><option value="Адм. дело">Адм. дело</option><option value="Материал проверки">Материал проверки</option></select></div>
+                <div class="form-group">
+                    <label>Тип дела</label>
+                    <select id="caseType">
+                        <option value="ДОУ">ДОУ</option>
+                        <option value="УД">УД</option>
+                        <option value="МДП">МДП</option>
+                    </select>
+                </div>
                 <div class="form-group"><label>Кто пишет</label><input type="text" id="caseAuthor" placeholder="Иванов И.И."></div>
                 <div class="form-group"><label>Следств. / Сам.</label><select id="caseInvestigator"><option value="Пишет сам(а)">Пишет сам(а)</option><option value="Следственная группа">Следственная группа</option></select></div>
                 <div class="form-group"><label>Ответственное лицо</label><input type="text" id="caseResponsible" placeholder="Петров П.П."></div>
-                <div class="form-group"><label>Статус</label><select id="caseStatus"><option value="В производстве">В производстве</option><option value="Дело закрыто">Дело закрыто</option><option value="Передано по подследственности">Передано по подследственности</option></select></div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="caseStatus">
+                        <option value="Ждем материалы из Прокуратуры">Ждем материалы из Прокуратуры</option>
+                        <option value="Проводится доследственная проверка">Проводится доследственная проверка</option>
+                        <option value="Передано по подследственности">Передано по подследственности</option>
+                        <option value="Ищет следователя">Ищет следователя</option>
+                        <option value="В производстве">В производстве</option>
+                        <option value="Ожидает ответа на запрос">Ожидает ответа на запрос</option>
+                        <option value="Одобрено к передаче">Одобрено к передаче</option>
+                        <option value="На доработке">На доработке</option>
+                        <option value="Утверждено прокуратурой">Утверждено прокуратурой</option>
+                        <option value="Отправлено в прокуратуру">Отправлено в прокуратуру</option>
+                        <option value="Отправлено в Суд">Отправлено в Суд</option>
+                        <option value="Приостановлено">Приостановлено</option>
+                        <option value="Дело закрыто">Дело закрыто</option>
+                        <option value="Откат">Откат</option>
+                        <option value="Засекреченно">Засекреченно</option>
+                    </select>
+                </div>
                 <div class="form-group"><label>Источник</label><input type="text" id="caseSource" placeholder="Устное заявление"></div>
                 <div class="form-group"><label>Ссылка на архив</label><input type="url" id="caseArchive" placeholder="https://..."></div>
                 <button class="form-submit" id="caseSubmitBtn" onclick="saveCase()">Сохранить</button>
@@ -578,7 +626,6 @@
             return dateString;
         }
 
-        // Правильный подсчёт дней в ГИБДД от даты поступления до сегодняшнего дня
         function calculateDaysInGIBDD(joinDateStr) {
             if (!joinDateStr || joinDateStr === '-') return '-';
             let parts = joinDateStr.includes('.') ? joinDateStr.split('.') : joinDateStr.split('-').reverse();
@@ -598,6 +645,38 @@
             const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
             
             return diffDays >= 0 ? diffDays : 0;
+        }
+
+        // ===== ОПРЕДЕЛЕНИЕ КЛАССОВ ДЛЯ ТИПОВ ДЕЛ =====
+        function getCaseTypeClass(type) {
+            switch(type) {
+                case 'ДОУ': return 'type-dou';
+                case 'УД': return 'type-ud';
+                case 'МДП': return 'type-mdp';
+                default: return 'badge-green';
+            }
+        }
+
+        // ===== ОПРЕДЕЛЕНИЕ КЛАССОВ ДЛЯ СТАТУСОВ ДЕЛ =====
+        function getCaseStatusClass(status) {
+            switch(status) {
+                case 'Ждем материалы из Прокуратуры': return 'status-prokuratura-mat';
+                case 'Проводится доследственная проверка': return 'status-dosledstvennaya';
+                case 'Передано по подследственности': return 'status-podslestvennost';
+                case 'Ищет следователя': return 'status-ishchet-sledovatelya';
+                case 'В производстве': return 'status-v-proizvodstve';
+                case 'Ожидает ответа на запрос': return 'status-ozhidaet-otvet';
+                case 'Одобрено к передаче': return 'status-odobreno';
+                case 'На доработке': return 'status-na-dorabotke';
+                case 'Утверждено прокуратурой': return 'status-utverzhdeno-prok';
+                case 'Отправлено в прокуратуру': return 'status-otpravleno-prok';
+                case 'Отправлено в Суд': return 'status-otpravleno-sud';
+                case 'Приостановлено': return 'status-prianovleno';
+                case 'Дело закрыто': return 'status-zakryto';
+                case 'Откат': return 'status-otkat';
+                case 'Засекреченно': return 'status-zasekrechenno';
+                default: return 'badge-blue';
+            }
         }
 
         onAuthStateChanged(auth, async (user) => {
@@ -720,7 +799,7 @@
             } 
         }
 
-        // --- ЗАГРУЗКА ---
+        // --- ЗАГРУЗКА ДЕЛ ---
         async function loadCases() {
             const tableBody = document.querySelector('#casesTable tbody');
             tableBody.innerHTML = ''; 
@@ -731,9 +810,8 @@
                 const data = docSnap.data();
                 const docId = docSnap.id;
                 
-                let statusClass = 'badge-blue';
-                if(data.status === 'Дело закрыто') statusClass = 'badge-orange';
-                if(data.status === 'Передано по подследственности') statusClass = 'badge-purple';
+                const typeClass = getCaseTypeClass(data.type || 'УД');
+                const statusClass = getCaseStatusClass(data.status || 'В производстве');
                 
                 let archiveHtml = '-';
                 if (data.archiveLink) archiveHtml = `<a href="${data.archiveLink}" target="_blank" class="table-link">Открыть</a>`;
@@ -750,7 +828,7 @@
                     <td class="text-center"><strong>${data.caseNumber || '-'}</strong></td>
                     <td class="text-center">${formatDate(data.openingDate)}</td>
                     <td class="text-center">${formatDate(data.sol)}</td>
-                    <td class="text-center"><span class="badge badge-green">${data.type || 'УД'}</span></td>
+                    <td class="text-center"><span class="badge ${typeClass}">${data.type || 'УД'}</span></td>
                     <td>${data.author || '-'}</td>
                     <td class="text-center">${data.investigatorType || '-'}</td>
                     <td class="text-center">${data.responsible || '-'}</td>
@@ -763,6 +841,7 @@
             });
         }
 
+        // --- ЗАГРУЗКА СОСТАВА ---
         async function loadStaff() {
             const tableBody = document.querySelector('#staffTable tbody');
             tableBody.innerHTML = ''; 
@@ -795,7 +874,6 @@
                 const warnClass = warns > 0 ? 'badge-red' : 'badge-green';
                 const reprimandClass = reprimands > 0 ? 'badge-red' : 'badge-green';
 
-                // Вычисляем дни в ГИБДД реально по дате поступления
                 const daysInService = calculateDaysInGIBDD(data.joinDate);
 
                 const row = `<tr>
@@ -815,6 +893,7 @@
             });
         }
 
+        // --- ЗАГРУЗКА ПОРУЧЕНИЙ ---
         async function loadTasks() {
             const tableBody = document.querySelector('#tasksTable tbody');
             tableBody.innerHTML = ''; 
@@ -848,6 +927,7 @@
             });
         }
 
+        // --- ЗАГРУЗКА ОРИЕНТИРОВОК ---
         async function loadWanted() {
             const tableBody = document.querySelector('#wantedTable tbody');
             tableBody.innerHTML = ''; 
@@ -882,7 +962,7 @@
             });
         }
 
-        // ================= ЗАГРУЗКА ЖАЛОБ =================
+        // --- ЗАГРУЗКА ЖАЛОБ ---
         function getComplaintStatusClass(status) {
             switch(status) {
                 case 'Новая': return 'badge-blue';
