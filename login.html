@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход | Сайт ОСБ МВД РФО</title>
+    <link rel="icon" type="image/png" href="MVD.png">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        .login-container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .login-box { background: #ffffff; width: 100%; max-width: 400px; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid #132a45; }
+        .login-box h2 { text-align: center; color: #132a45; margin-bottom: 10px; }
+        .login-box p { text-align: center; color: #666; font-size: 14px; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
+        .submit-btn { width: 100%; background-color: #1e5aa8; color: white; border: none; padding: 14px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .submit-btn:hover { background-color: #153f7a; }
+        footer { text-align: center; padding: 20px; background-color: #0d1b2a; color: #7d8b9d; font-size: 13px; }
+
+        /* Стили для уведомлений (Toast) */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { min-width: 300px; max-width: 400px; padding: 15px 20px; border-radius: 6px; background: #fff; color: #333; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; font-size: 15px; font-weight: 500; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s; opacity: 0; border-left: 5px solid #1e5aa8; }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast-error { border-left-color: #e74c3c; }
+        .toast-success { border-left-color: #27ae60; }
+    </style>
+</head>
+<body>
+    <!-- Контейнер для шапки -->
+    <div id="header-container"></div>
+
+    <main class="login-container">
+        <div class="login-box">
+            <h2>Служебный вход</h2>
+            <p>Доступ только для сотрудников ОСБ</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required placeholder="admin@osb.ru">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="submit-btn" id="loginBtn">Войти в систему</button>
+            </form>
+        </div>
+    </main>
+    <footer>&copy; 2026 Москва</footer>
+
+    <div id="toast-container"></div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            let icon = type === 'error' ? '🚫' : (type === 'success' ? '✅' : 'ℹ️');
+            toast.innerHTML = `<span style="margin-right: 10px; font-size: 20px;">${icon}</span> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        const firebaseConfig = { apiKey: "AIzaSyAKVpAhsfhU7AE_gyF4B1R74q62WLVy0mI", authDomain: "osb-gibdd.firebaseapp.com", projectId: "osb-gibdd", storageBucket: "osb-gibdd.firebasestorage.app", messagingSenderId: "875045634025", appId: "1:875045634025:web:8024d841f1c09a703c9578" };
+        const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+        const auth = getAuth(app);
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.innerText = "Проверка...";
+            btn.disabled = true;
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then(() => { 
+                    showToast("Успешный вход! Перенаправление...", "success");
+                    setTimeout(() => { window.location.href = "database.html"; }, 1000);
+                })
+                .catch(() => {
+                    showToast("Ошибка входа: Неверный email или пароль.", "error");
+                    btn.innerText = "Войти в систему";
+                    btn.disabled = false;
+                });
+        });
+    </script>
+    <!-- Скрипт шапки -->
+    <script type="module" src="header.js"></script>
+</body>
+</html>

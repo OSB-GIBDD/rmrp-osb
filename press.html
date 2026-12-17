@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пресс-служба | ОСБ МВД РФО</title>
+    <link rel="icon" type="image/png" href="MVD.png">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; width: 100%; flex: 1; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-header h1 { color: #132a45; font-size: 28px; }
+        .add-btn { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 15px; display: none; }
+        .add-btn:hover { background: #219653; }
+
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; }
+        .news-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; cursor: pointer; display: flex; flex-direction: column; }
+        .news-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .news-cover { width: 100%; height: 200px; object-fit: cover; }
+        .news-content { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .news-date { font-size: 12px; color: #888; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .news-title { font-size: 20px; color: #132a45; margin-bottom: 10px; line-height: 1.3; }
+        .news-desc { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 15px; flex: 1; }
+        .news-author { font-size: 13px; color: #1e5aa8; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .news-author::before { content: "✍️"; font-size: 14px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 40px 20px; backdrop-filter: blur(3px); }
+        .modal-content { background: white; padding: 0; border-radius: 10px; max-width: 900px; width: 100%; position: relative; overflow: hidden; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: white; background: rgba(0,0,0,0.5); width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 50%; z-index: 10; transition: 0.2s; }
+        .close-btn:hover { background: #e74c3c; }
+        
+        .article-hero { width: 100%; height: 400px; object-fit: cover; }
+        .article-body { padding: 40px; }
+        .article-body h1 { color: #132a45; font-size: 32px; margin-bottom: 15px; line-height: 1.3; }
+        .article-meta { display: flex; justify-content: space-between; color: #888; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 30px; }
+        .article-text { font-size: 16px; line-height: 1.8; color: #333; text-align: justify; white-space: pre-wrap; }
+        
+        .add-form { padding: 30px; }
+        .add-form h2 { color: #132a45; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; color: #333; }
+        .form-group input[type="text"], .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-family: 'Roboto', sans-serif; font-size: 15px; }
+        .form-group textarea { height: 200px; resize: vertical; }
+        
+        .file-input-wrapper { position: relative; overflow: hidden; display: block; width: 100%; margin-bottom: 10px; }
+        .file-input-btn { border: 2px dashed #1e5aa8; color: #1e5aa8; background: #f0f7ff; padding: 20px; text-align: center; border-radius: 6px; font-weight: bold; transition: 0.2s; cursor: pointer; }
+        .file-input-wrapper:hover .file-input-btn { background: #e0edff; }
+        .file-input-wrapper input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+        .submit-btn { width: 100%; padding: 14px; background: #1e5aa8; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .submit-btn:hover { background: #153f7a; }
+        .submit-btn:disabled { background: #999; cursor: not-allowed; }
+
+        .delete-doc-btn { background: #e74c3c; color: white; border: none; padding: 12px 25px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; display: none; margin-top: 30px; width: 100%; }
+        .delete-doc-btn:hover { background: #c0392b; }
+
+        footer { text-align: center; padding: 20px; background-color: #0d1b2a; color: #7d8b9d; font-size: 13px; margin-top: auto; }
+    </style>
+</head>
+<body>
+    <div id="header-container"></div>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>Пресс-служба</h1>
+            <button class="add-btn" id="openAddModalBtn">+ Написать статью</button>
+        </div>
+
+        <div class="news-grid" id="newsList">
+            <p style="text-align: center; color: #888; width: 100%; grid-column: 1/-1; margin-top: 50px;">Загрузка новостей...</p>
+        </div>
+    </main>
+
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeViewModal()">×</span>
+            <img id="viewCover" class="article-hero" src="" alt="Обложка">
+            <div class="article-body">
+                <h1 id="viewTitle">Заголовок</h1>
+                <div class="article-meta">
+                    <span id="viewAuthor">Автор</span>
+                    <span id="viewDate">Дата</span>
+                </div>
+                <div class="article-text" id="viewText">Текст...</div>
+                <button class="delete-doc-btn" id="deleteArticleBtn" onclick="askDeleteArticle()">Удалить статью</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-btn" onclick="closeAddModal()" style="color:#333; background:#eee;">×</span>
+            <div class="add-form">
+                <h2>Новая публикация</h2>
+                <div class="form-group">
+                    <label>Заголовок статьи</label>
+                    <input type="text" id="artTitle" placeholder="Например: Итоги рейда по борьбе с коррупцией">
+                </div>
+                <div class="form-group">
+                    <label>Обложка (главное фото)</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-input-btn" id="fileBtnText">Выбрать фото для обложки</div>
+                        <input type="file" id="artCover" accept="image/*">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Текст статьи</label>
+                    <textarea id="artText" placeholder="Введите текст новости. Обычные переносы строк будут красиво отформатированы в абзацы..."></textarea>
+                </div>
+                <button class="submit-btn" id="publishBtn" onclick="publishArticle()">Опубликовать</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Москва</footer>
+
+    <!-- ПОДКЛЮЧАЕМ МОДУЛЬ УВЕДОМЛЕНИЙ -->
+    <script src="notifications.js"></script>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyAKVpAhsfhU7AE_gyF4B1R74q62WLVy0mI", authDomain: "osb-gibdd.firebaseapp.com", projectId: "osb-gibdd", storageBucket: "osb-gibdd.firebasestorage.app", messagingSenderId: "875045634025", appId: "1:875045634025:web:8024d841f1c09a703c9578" };
+        const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const CLOUDINARY_CLOUD_NAME = "uykb5ubk"; 
+        const CLOUDINARY_UPLOAD_PRESET = "osb_docs";
+
+        let isAdmin = false; 
+        let currentDocId = null; 
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const userDocSnap = await getDoc(doc(db, "users", user.uid));
+                    if (userDocSnap.exists() && userDocSnap.data().role === 'Руководство') {
+                        isAdmin = true;
+                        document.getElementById('openAddModalBtn').style.display = 'block';
+                    }
+                } catch (e) { console.log(e); }
+            }
+        });
+
+        async function loadNews() {
+            const newsList = document.getElementById('newsList');
+            try {
+                const q = query(collection(db, "press_articles"), orderBy("timestamp", "desc"));
+                const querySnapshot = await getDocs(q);
+
+                newsList.innerHTML = '';
+
+                if (querySnapshot.empty) {
+                    newsList.innerHTML = '<p style="text-align: center; color: #888; grid-column: 1/-1; margin-top: 50px;">Статей пока нет.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const card = document.createElement('div');
+                    card.className = 'news-card';
+                    card.onclick = () => openArticle(data, docSnap.id);
+                    
+                    const previewText = data.text.length > 100 ? data.text.substring(0, 100) + '...' : data.text;
+                    
+                    card.innerHTML = `
+                        <img src="${data.cover}" class="news-cover" alt="Обложка">
+                        <div class="news-content">
+                            <div class="news-date">${data.date}</div>
+                            <h2 class="news-title">${data.title}</h2>
+                            <p class="news-desc">${previewText}</p>
+                            <div class="news-author">${data.author}</div>
+                        </div>
+                    `;
+                    newsList.appendChild(card);
+                });
+            } catch (error) {
+                console.error(error);
+                newsList.innerHTML = `<p style="color: #e74c3c; text-align: center; grid-column: 1/-1;">Ошибка загрузки: ${error.message}</p>`;
+            }
+        }
+
+        window.openArticle = function(data, docId) {
+            currentDocId = docId;
+            document.getElementById('viewCover').src = data.cover;
+            document.getElementById('viewTitle').innerText = data.title;
+            document.getElementById('viewAuthor').innerText = `Автор: ${data.author}`;
+            document.getElementById('viewDate').innerText = data.date;
+            
+            const formattedText = data.text.split('\n').filter(p => p.trim() !== '').map(p => `<p style="margin-bottom: 15px;">${p}</p>`).join('');
+            document.getElementById('viewText').innerHTML = formattedText;
+            
+            document.getElementById('deleteArticleBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('viewModal').style.display = 'flex';
+        };
+
+        window.closeViewModal = function() { document.getElementById('viewModal').style.display = 'none'; };
+
+        window.askDeleteArticle = async function() {
+            const isConfirmed = await showConfirm("Удаление статьи", "Вы уверены, что хотите удалить эту статью?");
+            if (isConfirmed) {
+                try {
+                    await deleteDoc(doc(db, "press_articles", currentDocId));
+                    showToast("Статья удалена!", "success");
+                    closeViewModal();
+                    loadNews();
+                } catch (e) {
+                    showToast("Ошибка удаления: " + e.message, "error");
+                }
+            }
+        };
+
+        const artCoverInput = document.getElementById('artCover');
+        const fileBtnText = document.getElementById('fileBtnText');
+        let selectedCoverFile = null;
+
+        artCoverInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                selectedCoverFile = e.target.files[0];
+                fileBtnText.innerText = `Выбрано: ${selectedCoverFile.name}`;
+                fileBtnText.style.color = "#27ae60";
+                fileBtnText.style.borderColor = "#27ae60";
+                fileBtnText.style.background = "#e8f8f5";
+            }
+        });
+
+        window.openAddModal = function() { document.getElementById('addModal').style.display = 'flex'; };
+        window.closeAddModal = function() { document.getElementById('addModal').style.display = 'none'; };
+        document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+
+        window.publishArticle = async function() {
+            const title = document.getElementById('artTitle').value.trim();
+            const text = document.getElementById('artText').value.trim();
+            const publishBtn = document.getElementById('publishBtn');
+
+            if(!title || !text) return showToast("Заполните заголовок и текст!", "error");
+            if (!selectedCoverFile) return showToast("Выберите обложку для статьи!", "error");
+
+            try {
+                publishBtn.innerText = "Загрузка обложки...";
+                publishBtn.disabled = true;
+
+                const formData = new FormData();
+                formData.append('file', selectedCoverFile);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!data.secure_url) {
+                    throw new Error("Не удалось загрузить картинку");
+                }
+
+                publishBtn.innerText = "Сохранение...";
+                await addDoc(collection(db, "press_articles"), {
+                    title: title,
+                    text: text,
+                    cover: data.secure_url,
+                    author: "Пресс-служба ОСБ УГИБДД",
+                    date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }),
+                    timestamp: Date.now()
+                });
+                
+                showToast("Статья успешно опубликована!", "success");
+                
+                document.getElementById('artTitle').value = '';
+                document.getElementById('artText').value = '';
+                artCoverInput.value = '';
+                selectedCoverFile = null;
+                fileBtnText.innerText = "Выбрать фото для обложки";
+                fileBtnText.style.color = "#1e5aa8";
+                fileBtnText.style.borderColor = "#1e5aa8";
+                fileBtnText.style.background = "#f0f7ff";
+                
+                closeAddModal();
+                loadNews();
+            } catch (e) {
+                showToast("Ошибка: " + e.message, "error");
+            } finally {
+                publishBtn.innerText = "Опубликовать";
+                publishBtn.disabled = false;
+            }
+        };
+
+        loadNews();
+    </script>
+    <script type="module" src="header.js"></script>
+</body>
+</html>

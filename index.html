@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сайт ОСБ МВД РФО</title>
+    <link rel="icon" type="image/png" href="MVD.png">
+    
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        html, body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: column; min-height: 100vh; overflow-y: scroll; }
+        
+        .hero { background: linear-gradient(rgba(13, 27, 42, 0.7), rgba(13, 27, 42, 0.7)), url('https://images.unsplash.com/photo-1512495039889-52a3b799c9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat; height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 20px; flex-shrink: 0; }
+        .hero-emblem { width: 140px; height: 140px; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; }
+        .hero-emblem img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0px 4px 10px rgba(0,0,0,0.5)); }
+        .hero h1 { font-size: 36px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .hero p { font-size: 18px; color: #e0e0e0; max-width: 600px; }
+
+        /* ===== КНОПКА ПОДАТЬ ЖАЛОБУ НАД КАРТОЧКАМИ ===== */
+        .complaint-bar {
+            max-width: 1200px;
+            margin: -40px auto 15px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 15;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        .complaint-top-btn {
+            background: linear-gradient(135deg, #b30000, #e74c3c);
+            color: #ffffff;
+            padding: 14px 36px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(179, 0, 0, 0.4);
+            border: 2px solid #ffffff;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .complaint-top-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(179, 0, 0, 0.55);
+            background: linear-gradient(135deg, #990000, #d63031);
+        }
+
+        /* Карточки навигации (убрали -40px, так как его теперь занимает кнопка жалобы) */
+        .container { max-width: 1200px; margin: 0 auto 40px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; position: relative; z-index: 10; flex: 1; width: 100%; }
+        .card { background: #ffffff; padding: 30px 20px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease; border-top: 4px solid #132a45; display: flex; flex-direction: column; justify-content: space-between; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card h2 { font-size: 20px; color: #132a45; margin-bottom: 15px; }
+        .card p { font-size: 14px; color: #666; margin-bottom: 25px; line-height: 1.5; }
+        .card-btn { display: inline-block; text-decoration: none; background-color: #132a45; color: white; padding: 10px 25px; border-radius: 4px; font-size: 14px; font-weight: 500; transition: background 0.3s; margin-top: auto; }
+        .card-btn:hover { background-color: #1e5aa8; }
+
+        .info-section { max-width: 1200px; margin: 0 auto 60px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 50px; align-items: start; width: 100%; }
+        .info-tabs { display: flex; flex-direction: column; gap: 15px; }
+        .info-tab { font-size: 32px; color: #999; cursor: pointer; transition: 0.3s; padding-bottom: 10px; width: fit-content; font-weight: 400; border-bottom: 3px solid transparent; }
+        .info-tab:hover { color: #666; }
+        .info-tab.active { color: #132a45; font-weight: 400; border-bottom: 3px solid #132a45; }
+        .info-content-wrapper { display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; }
+        .info-content { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; }
+        .info-content.active { opacity: 1; visibility: visible; }
+        .info-content p { font-size: 16px; line-height: 1.8; color: #444; margin-bottom: 20px; }
+        .info-content ul { list-style: none; margin-bottom: 30px; }
+        .info-content ul li { font-size: 16px; line-height: 1.6; color: #444; margin-bottom: 15px; position: relative; padding-left: 25px; }
+        .info-content ul li::before { content: "•"; color: #1e5aa8; font-size: 24px; position: absolute; left: 0; top: -4px; }
+        .info-btn { display: inline-block; background-color: #132a45; color: white; padding: 14px 30px; text-decoration: none; font-weight: 500; font-size: 15px; transition: background 0.3s; }
+        .info-btn:hover { background-color: #1e5aa8; }
+        .info-btn::after { content: " ›"; font-size: 18px; margin-left: 5px; }
+
+        .latest-updates { max-width: 1200px; margin: 0 auto 60px auto; padding: 0 20px; width: 100%; }
+        .section-title { font-size: 28px; color: #132a45; margin-bottom: 25px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .updates-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        
+        .latest-press { display: flex; flex-direction: column; gap: 20px; }
+        .press-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; cursor: pointer; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+        .press-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .press-card img { width: 100%; height: 300px; object-fit: cover; }
+        .press-card-content { padding: 20px; }
+        .press-card-date { font-size: 12px; color: #888; margin-bottom: 8px; text-transform: uppercase; }
+        .press-card-title { font-size: 22px; color: #132a45; margin-bottom: 10px; line-height: 1.3; }
+        .press-card-desc { font-size: 15px; color: #555; line-height: 1.5; }
+        
+        .latest-orders { background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 15px; height: fit-content; }
+        .order-item { border-bottom: 1px solid #eee; padding-bottom: 15px; text-decoration: none; color: inherit; display: block; transition: 0.2s; }
+        .order-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .order-item:hover { transform: translateX(5px); }
+        .order-date { font-size: 12px; color: #888; margin-bottom: 5px; }
+        .order-title { font-size: 15px; color: #1e5aa8; font-weight: 500; line-height: 1.4; margin-bottom: 5px; }
+        .order-desc { font-size: 13px; color: #666; }
+        .view-all-btn { display: block; text-align: center; margin-top: 15px; padding: 10px; background: #f0f7ff; color: #1e5aa8; text-decoration: none; border-radius: 4px; font-weight: bold; transition: 0.2s; }
+        .view-all-btn:hover { background: #e0edff; }
+
+        /* БЛОК КОНТАКТОВ */
+        .contact-section { max-width: 1200px; margin: 0 auto 60px auto; padding: 0 20px; width: 100%; }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+        .contact-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border-top: 4px solid #132a45; }
+        .contact-card h3 { color: #132a45; margin-bottom: 20px; font-size: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .contact-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+        .contact-item:last-child { margin-bottom: 0; }
+        .contact-icon { font-size: 24px; background: #f0f7ff; padding: 10px; border-radius: 8px; line-height: 1; }
+        .contact-text strong { display: block; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .contact-text span { font-size: 16px; color: #1e293b; font-weight: 500; line-height: 1.4; display: block; }
+        .email-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .email-item { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .email-item strong { display: block; color: #132a45; font-size: 14px; margin-bottom: 5px; }
+        .email-text { color: #1e5aa8; font-size: 14px; font-weight: 500; word-break: break-all; display: block; }
+
+        footer { text-align: center; padding: 20px; background-color: #0d1b2a; color: #7d8b9d; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .updates-grid { grid-template-columns: 1fr; }
+            .press-card img { height: 200px; }
+            .info-section { grid-template-columns: 1fr; gap: 30px; }
+            .info-tab { font-size: 24px; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .email-grid { grid-template-columns: 1fr; }
+            .complaint-top-btn { font-size: 14px; padding: 12px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header-container"></div>
+
+    <section class="hero">
+        <div class="hero-emblem"><img src="GUSB.png" alt="ГУСБ" loading="lazy"></div>
+        <h1>Отдел Собственной Безопасности</h1>
+        <p>Официальный информационный портал структуры. Контроль, защита и порядок.</p>
+    </section>
+
+    <!-- НОВАЯ КНОПКА ПОДАТЬ ЖАЛОБУ НАД 4 КАРТОЧКАМИ -->
+    <div class="complaint-bar">
+        <a href="complaints.html" class="complaint-top-btn">🚨 Подать жалобу</a>
+    </div>
+
+    <main class="container">
+        <div class="card">
+            <h2>Пресс-служба</h2>
+            <p>Новости отдела, официальные заявления и взаимодействие со средствами массовой информации.</p>
+            <a href="press.html" class="card-btn">Перейти</a>
+        </div>
+        <div class="card">
+            <h2>Положение</h2>
+            <p>Устав отдела, регламент работы, права и обязанности сотрудников ОСБ.</p>
+            <a href="polozhenie.html" class="card-btn">Перейти</a>
+        </div>
+        <div class="card">
+            <h2>Документация</h2>
+            <p>Приказы, рапорты, служебные записки и база данных внутренних расследований.</p>
+            <a href="documentation.html" class="card-btn">Перейти</a>
+        </div>
+        <div class="card">
+            <h2>Жалобы</h2>
+            <p>Подача жалоб на сотрудников государственных структур или нарушения внутри ОСБ.</p>
+            <a href="complaints.html" class="card-btn">Перейти</a>
+        </div>
+    </main>
+
+    <section class="info-section">
+        <div class="info-tabs">
+            <div class="info-tab active" onclick="switchInfoTab('about', this)">О структуре</div>
+            <div class="info-tab" onclick="switchInfoTab('duties', this)">Направления работы</div>
+            <div class="info-tab" onclick="switchInfoTab('coop', this)">Сотрудничество</div>
+        </div>
+        <div class="info-content-wrapper">
+            <div id="content-about" class="info-content active">
+                <p>В условиях напряженной оперативной обстановки Отдел собственной безопасности (ОСБ) УГИБДД МВД РФО является ключевым звеном в системе защиты личного состава от внутренних и внешних угроз.</p>
+                <p>ОСБ не только выявляет факты коррупции и предательства интересов службы внутри рядов, но и эффективно работает на опережение, обеспечивая безопасность сотрудников и чистоту их рядов.</p>
+                <a href="polozhenie.html" class="info-btn">Детальнее</a>
+            </div>
+            <div id="content-duties" class="info-content">
+                <p>Среди ключевых направлений деятельности ОСБ УГИБДД МВД РФО:</p>
+                <ul>
+                    <li>Проведение внутренних проверок и служебных расследований;</li>
+                    <li>Борьба с коррупцией и должностными преступлениями в органах;</li>
+                    <li>Защита сотрудников от провокаций и незаконного давления;</li>
+                    <li>Обеспечение информационной безопасности и режима секретности;</li>
+                    <li>Взаимодействие с оперативными подразделениями и дознанием.</li>
+                </ul>
+                <a href="documentation.html" class="info-btn">Детальнее</a>
+            </div>
+            <div id="content-coop" class="info-content">
+                <p>Отдел собственной безопасности открыт для конструктивного взаимодействия с руководителями других подразделений МВД и смежных структур.</p>
+                <p>Мы обеспечиваем конфиденциальность обращений, связанных с нарушениями законности, и гарантируем всестороннюю защиту заявителям, сообщившим о противоправных действиях коллег.</p>
+                <a href="complaints.html" class="info-btn">Детальнее</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="latest-updates">
+        <h2 class="section-title">Последние события</h2>
+        <div class="updates-grid">
+            <div class="latest-press" id="latestPressContainer"><p style="color: #888;">Загрузка пресс-релизов...</p></div>
+            <div class="latest-orders" id="latestOrdersContainer">
+                <h3 style="color: #132a45; margin-bottom: 10px; font-size: 18px;">Последние приказы и документы</h3>
+                <p style="color: #888; font-size: 14px;">Загрузка документов...</p>
+                <a href="documentation.html" class="view-all-btn">Смотреть всю документацию</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="latest-updates" style="margin-top: 20px;">
+        <h2 class="section-title" style="color: #b30000; border-bottom-color: #b30000;">Находятся в розыске ОСБ</h2>
+        <div class="news-grid" id="wantedGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            <p style="color: #888; text-align: center; grid-column: 1/-1;">Загрузка ориентировок...</p>
+        </div>
+    </section>
+
+    <section class="contact-section">
+        <h2 class="section-title">Контакты</h2>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <h3>Общая информация</h3>
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <div class="contact-text"><strong>Телефон дежурной части</strong><span>102</span></div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">📍</div>
+                    <div class="contact-text"><strong>Адрес</strong><span>г. Москва, ул. Садовая-Самотёчная, д. 1</span></div>
+                </div>
+            </div>
+            <div class="contact-card">
+                <h3>Электронная почта руководства</h3>
+                <div class="email-grid">
+                    <div class="email-item"><strong>Начальник ОСБ</strong><span class="email-text">lama_is_mama@rmrp.ru</span></div>
+                    <div class="email-item"><strong>Первый заместитель</strong><span class="email-text">voknez@rmrp.ru</span></div>
+                    <div class="email-item"><strong>Зам. по дознанию и ОРД</strong><span class="email-text">chelovek999@rmrp.ru</span></div>
+                    <div class="email-item"><strong>Зам. по кадровой работе</strong><span class="email-text">64bit32@rmrp.ru</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>&copy; 2026 Москва</footer>
+
+    <script src="notifications.js" defer></script>
+    <script type="module" src="header.js"></script>
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyAKVpAhsfhU7AE_gyF4B1R74q62WLVy0mI", authDomain: "osb-gibdd.firebaseapp.com", projectId: "osb-gibdd", storageBucket: "osb-gibdd.firebasestorage.app", messagingSenderId: "875045634025", appId: "1:875045634025:web:8024d841f1c09a703c9578" };
+        const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+        const db = getFirestore(app);
+        window.switchInfoTab = function(tabName, element) {
+            document.querySelectorAll('.info-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.info-content').forEach(content => content.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('content-' + tabName).classList.add('active');
+        };
+        async function loadLatestPress() {
+            const container = document.getElementById('latestPressContainer');
+            try {
+                const q = query(collection(db, "press_articles"), orderBy("timestamp", "desc"), limit(2));
+                const querySnapshot = await getDocs(q);
+                container.innerHTML = ''; 
+                if (querySnapshot.empty) { container.innerHTML = '<p style="color: #888; text-align: center;">Пресс-релизов пока нет.</p>'; return; }
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const previewText = data.text.length > 120 ? data.text.substring(0, 120) + '...' : data.text;
+                    const card = document.createElement('a');
+                    card.href = 'press.html'; card.className = 'press-card';
+                    card.innerHTML = `<img src="${data.cover}" alt="Обложка" loading="lazy"><div class="press-card-content"><div class="press-card-date">${data.date}</div><h3 class="press-card-title">${data.title}</h3><p class="press-card-desc">${previewText}</p></div>`;
+                    container.appendChild(card);
+                });
+            } catch (error) { console.error(error); container.innerHTML = '<p style="color: #e74c3c;">Ошибка загрузки пресс-релизов.</p>'; }
+        }
+        async function loadLatestOrders() {
+            const container = document.getElementById('latestOrdersContainer');
+            try {
+                const q = query(collection(db, "documentation"), orderBy("timestamp", "desc"), limit(4));
+                const querySnapshot = await getDocs(q);
+                const viewAllBtn = container.querySelector('.view-all-btn');
+                container.innerHTML = '<h3 style="color: #132a45; margin-bottom: 10px; font-size: 18px;">Последние приказы и документы</h3>';
+                if (querySnapshot.empty) { container.innerHTML += '<p style="color: #888; font-size: 14px; margin-bottom: 15px;">Документов пока нет.</p>'; } 
+                else {
+                    querySnapshot.forEach((docSnap) => {
+                        const data = docSnap.data(); const dateStr = new Date(data.timestamp).toLocaleDateString('ru-RU');
+                        const item = document.createElement('a');
+                        item.href = 'documentation.html'; item.className = 'order-item';
+                        item.innerHTML = `<div class="order-date">${dateStr}</div><div class="order-title">${data.title}</div><div class="order-desc">${data.description}</div>`;
+                        container.appendChild(item);
+                    });
+                }
+                container.appendChild(viewAllBtn);
+            } catch (error) { console.error(error); container.innerHTML = '<p style="color: #e74c3c; font-size: 14px;">Ошибка загрузки документов.</p>'; }
+        }
+        async function loadWantedMain() {
+            const grid = document.getElementById('wantedGrid');
+            try {
+                const q = query(collection(db, "wanted"), orderBy("timestamp", "desc"), limit(4));
+                const querySnapshot = await getDocs(q);
+                grid.innerHTML = '';
+                if (querySnapshot.empty) { grid.innerHTML = '<p style="color: #888; text-align: center; grid-column: 1/-1;">На данный момент никто не находится в розыске.</p>'; return; }
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const card = document.createElement('div');
+                    card.className = 'press-card'; card.style.borderTop = '4px solid #e74c3c'; 
+                    let imgHtml = data.photo ? `<img src="${data.photo}" style="height: 200px; object-fit: cover;" loading="lazy">` : `<div style="height: 200px; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 50px;">👤</div>`;
+                    card.innerHTML = `${imgHtml}<div class="press-card-content"><div class="press-card-date" style="color: #e74c3c; font-weight: bold;">Разыскивается</div><h3 class="press-card-title">${data.name}</h3><p class="press-card-desc">${data.reason}</p><div style="margin-top: 10px; font-size: 12px; color: #999;">Автор: ${data.author} | ${data.date}</div></div>`;
+                    grid.appendChild(card);
+                });
+            } catch (error) { console.error(error); grid.innerHTML = '<p style="color: #e74c3c; text-align: center; grid-column: 1/-1;">Ошибка загрузки данных.</p>'; }
+        }
+        loadLatestPress(); loadLatestOrders(); loadWantedMain();
+    </script>
+</body>
+</html>
