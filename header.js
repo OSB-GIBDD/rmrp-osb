@@ -38,10 +38,10 @@ const headerHTML = `
         <a href="documentation.html" data-page="documentation">Документация</a>
         <a href="press.html" data-page="press">Пресс-служба</a>
         <a href="wanted.html" data-page="wanted" style="color: #fca5a5;">🔴 Розыск</a>
-        <a href="database.html" id="dbLinkHeader" style="display: none; color: #d4af37; font-weight: bold;">🔒 База данных</a>
+        <a href="database" id="dbLinkHeader" style="display: none; color: #d4af37; font-weight: bold;">🔒 База данных</a>
     </nav>
     <div class="header-right">
-        <a href="database.html#users" id="adminHeaderBtn" class="admin-btn">⚙️ Управление</a>
+        <a href="database" id="adminHeaderBtn" class="admin-btn">⚙️ Управление</a>
         <div class="profile-menu" id="profileMenu">
             <button class="profile-btn" id="profileBtnName">...</button>
             <div class="dropdown-content">
@@ -76,7 +76,6 @@ function applyUserToUI(name, role) {
     profileBtnName.innerText = name;
 
     if (role === 'Нет роли') {
-        // Полностью забрали роль — ведёт себя как незарегистрированный
         dbLink.style.display = 'none';
         adminHeaderBtn.style.display = 'none';
     } else {
