@@ -59,12 +59,10 @@
         .badge-red { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         .badge-gray { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-        /* ===== ЦВЕТА ДЛЯ ТИПОВ ДЕЛ ===== */
         .type-dou { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
         .type-ud { background-color: #166534; color: #ffffff; border: 1px solid #14532d; }
         .type-mdp { background-color: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
 
-        /* ===== ЦВЕТА ДЛЯ СТАТУСОВ ДЕЛ ===== */
         .status-prokuratura-mat { background-color: #78350f; color: #ffffff; }
         .status-dosledstvennaya { background-color: #fef3c7; color: #92400e; }
         .status-podslestvennost { background-color: #1d4ed8; color: #ffffff; }
@@ -81,7 +79,6 @@
         .status-otkat { background-color: #ffedd5; color: #9a3412; }
         .status-zasekrechenno { background-color: #78350f; color: #ffffff; }
 
-        /* Выравнивание должностей */
         .badge-position {
             display: inline-flex;
             align-items: center;
@@ -177,6 +174,17 @@
         .reply-form-box { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 20px; margin-top: 20px; }
         .reply-form-box h4 { color: #132a45; margin-bottom: 12px; }
 
+        /* ===== СУШИ-БАРЫ ===== */
+        .sushi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .sushi-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: 0.2s; border-left: 4px solid #e74c3c; }
+        .sushi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .sushi-name { font-size: 18px; font-weight: 700; color: #132a45; margin-bottom: 12px; }
+        .sushi-row { font-size: 14px; color: #475569; margin-bottom: 8px; line-height: 1.4; }
+        .sushi-row strong { color: #132a45; display: inline-block; min-width: 90px; }
+        .sushi-price { display: inline-block; margin-top: 12px; background: #fee2e2; color: #991b1b; font-weight: 700; padding: 5px 12px; border-radius: 20px; font-size: 13px; }
+        .city-title { font-size: 22px; color: #132a45; margin: 30px 0 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .city-title:first-child { margin-top: 0; }
+
         #imageLightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); z-index: 100000; justify-content: center; align-items: center; cursor: zoom-out; padding: 20px; backdrop-filter: blur(5px); }
         #imageLightbox.show { display: flex; }
         #imageLightbox img { max-width: 96%; max-height: 94vh; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 50px rgba(0,0,0,0.8); animation: lbPop 0.25s ease-out; }
@@ -224,6 +232,7 @@
                     <button class="tab-btn" onclick="openTab('assignments', this)">Поручения</button>
                     <button class="tab-btn" onclick="openTab('wanted', this)">Ориентировки</button>
                     <button class="tab-btn" onclick="openTab('complaints', this)">Жалобы</button>
+                    <button class="tab-btn" id="sushiTabBtn" onclick="openTab('sushi', this)" style="display: none;">🍣 Суши-бары</button>
                     <button class="tab-btn" id="adminTabBtn" onclick="openTab('users', this)" style="display: none;">Управление ролями</button>
                 </div>
 
@@ -231,7 +240,7 @@
                 <div id="tab-cases" class="tab-content active">
                     <div class="toolbar" id="caseToolbar" style="display: none;">
                         <div class="search-box"><input type="text" id="searchCases" placeholder="Поиск по номеру, ФИО..."></div>
-                        <button class="btn-add" onclick="openModal('modalCase')">+ Добавить дело</button>
+                        <button class="btn-add" id="addCaseBtn" onclick="openModal('modalCase')" style="display: none;">+ Добавить дело</button>
                     </div>
                     <div class="table-wrapper">
                         <table id="casesTable">
@@ -322,6 +331,77 @@
                             </thead>
                             <tbody></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- СУШИ-БАРЫ (только руководство) -->
+                <div id="tab-sushi" class="tab-content">
+                    <h3 class="city-title">🍣 Москва</h3>
+                    <div class="sushi-grid">
+                        <div class="sushi-card">
+                            <div class="sushi-name">Тануки</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Тверская, 20</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (495) 788-88-88</div>
+                            <div class="sushi-price">Средний чек ~ 1 500 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Якитория</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Арбат, 24</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (495) 789-99-99</div>
+                            <div class="sushi-price">Средний чек ~ 1 300 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Суши Весла</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Профсоюзная, 15</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (495) 700-10-10</div>
+                            <div class="sushi-price">Средний чек ~ 1 600 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Сибуя</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Покровка, 31</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (495) 701-11-11</div>
+                            <div class="sushi-price">Средний чек ~ 1 800 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Две палочки</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Лесная, 5</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (495) 799-00-00</div>
+                            <div class="sushi-price">Средний чек ~ 1 400 ₽</div>
+                        </div>
+                    </div>
+
+                    <h3 class="city-title">🍣 Санкт-Петербург</h3>
+                    <div class="sushi-grid">
+                        <div class="sushi-card">
+                            <div class="sushi-name">Евразия</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> Невский пр., 102</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (812) 611-11-11</div>
+                            <div class="sushi-price">Средний чек ~ 1 500 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Две палочки</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> Большая Конюшенная ул., 27</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (812) 633-33-33</div>
+                            <div class="sushi-price">Средний чек ~ 1 400 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Гин-но Таки</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> Владимирский пр., 1</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (812) 600-50-50</div>
+                            <div class="sushi-price">Средний чек ~ 1 100 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Тануки</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> Лиговский пр., 43-45</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (812) 612-12-12</div>
+                            <div class="sushi-price">Средний чек ~ 1 200 ₽</div>
+                        </div>
+                        <div class="sushi-card">
+                            <div class="sushi-name">Якудза</div>
+                            <div class="sushi-row"><strong>Адрес:</strong> ул. Рубинштейна, 20</div>
+                            <div class="sushi-row"><strong>Телефон:</strong> +7 (812) 644-44-44</div>
+                            <div class="sushi-price">Средний чек ~ 1 700 ₽</div>
+                        </div>
                     </div>
                 </div>
 
@@ -587,6 +667,8 @@
         const roleBadge = document.getElementById('userRoleBadge');
         const adminTabBtn = document.getElementById('adminTabBtn');
         const staffTabBtn = document.getElementById('staffTabBtn');
+        const sushiTabBtn = document.getElementById('sushiTabBtn');
+        const addCaseBtn = document.getElementById('addCaseBtn');
         
         let currentUserRole = "Сотрудник"; 
         let editingDocId = null; 
@@ -647,7 +729,6 @@
             return diffDays >= 0 ? diffDays : 0;
         }
 
-        // ===== ОПРЕДЕЛЕНИЕ КЛАССОВ ДЛЯ ТИПОВ ДЕЛ =====
         function getCaseTypeClass(type) {
             switch(type) {
                 case 'ДОУ': return 'type-dou';
@@ -657,7 +738,6 @@
             }
         }
 
-        // ===== ОПРЕДЕЛЕНИЕ КЛАССОВ ДЛЯ СТАТУСОВ ДЕЛ =====
         function getCaseStatusClass(status) {
             switch(status) {
                 case 'Ждем материалы из Прокуратуры': return 'status-prokuratura-mat';
@@ -669,7 +749,7 @@
                 case 'Одобрено к передаче': return 'status-odobreno';
                 case 'На доработке': return 'status-na-dorabotke';
                 case 'Утверждено прокуратурой': return 'status-utverzhdeno-prok';
-                case 'Отправлено в прокуратуру': return 'status-otpravleno-prok';
+                case 'Отправлено в прокуратуру': status => 'status-otpravleno-prok';
                 case 'Отправлено в Суд': return 'status-otpravleno-sud';
                 case 'Приостановлено': return 'status-prianovleno';
                 case 'Дело закрыто': return 'status-zakryto';
@@ -740,20 +820,22 @@
 
         function applyPermissions(role) {
             staffTabBtn.style.display = 'inline-block';
-            
-            if (role === 'Руководство') {
-                adminTabBtn.style.display = 'inline-block';
-            } else {
-                adminTabBtn.style.display = 'none';
-            }
+
+            const isMgmt = (role === 'Руководство');
+            const isDozn = (role === 'Дознаватель');
+
+            adminTabBtn.style.display = isMgmt ? 'inline-block' : 'none';
+            sushiTabBtn.style.display = isMgmt ? 'inline-block' : 'none';
 
             const caseToolbar = document.getElementById('caseToolbar');
             const staffToolbar = document.getElementById('staffToolbar');
             const taskToolbar = document.getElementById('taskToolbar');
 
-            caseToolbar.style.display = (role === 'Руководство' || role === 'Дознаватель') ? 'flex' : 'none';
-            staffToolbar.style.display = (role === 'Руководство') ? 'flex' : 'none'; 
-            taskToolbar.style.display = (role === 'Руководство' || role === 'Дознаватель') ? 'flex' : 'none';
+            caseToolbar.style.display = (isMgmt || isDozn) ? 'flex' : 'none';
+            if (addCaseBtn) addCaseBtn.style.display = isMgmt ? 'flex' : 'none';
+
+            staffToolbar.style.display = isMgmt ? 'flex' : 'none';
+            taskToolbar.style.display = (isMgmt || isDozn) ? 'flex' : 'none';
         }
 
         window.openTab = function(tabName, btnElement) {
@@ -1308,6 +1390,11 @@
         };
 
         window.saveCase = async function() {
+            // Защита: создавать новые дела может только Руководство
+            if (!editingDocId && currentUserRole !== 'Руководство') {
+                return showToast("Создавать новые дела может только руководство!", "error");
+            }
+
             const caseData = {
                 caseNumber: document.getElementById('caseNumber').value,
                 openingDate: formatDate(document.getElementById('caseDate').value),
